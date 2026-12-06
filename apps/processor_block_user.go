@@ -7,6 +7,7 @@ import (
 	"github.com/lovoo/goka"
 )
 
+// RunBlockUsersProcessor запускает процессор, который фильтрует сообщения от заблокированных пользователей
 func RunBlockUsersProcessor(ctx context.Context) {
 	processFunc := func(ctx goka.Context, msg any) {
 		var (

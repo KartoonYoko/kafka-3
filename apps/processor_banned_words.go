@@ -9,6 +9,7 @@ import (
 	"github.com/lovoo/goka"
 )
 
+// RunBannedWordsProcessor запускает процессор, который маскирует забаненные слова в сообщениях
 func RunBannedWordsProcessor(ctx context.Context) {
 	processFunc := func(ctx goka.Context, msg any) {
 		var (

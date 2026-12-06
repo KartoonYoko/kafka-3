@@ -10,6 +10,7 @@ import (
 	"github.com/lovoo/goka"
 )
 
+// RunEmitter шлёт случайные сообщения в топик messages, нужен только для удобства разработки, в docker-compose отключается
 func RunEmitter(ctx context.Context) {
 	emitter, err := goka.NewEmitter(
 		brokers,
