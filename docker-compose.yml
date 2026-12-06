@@ -46,6 +46,7 @@ services:
         kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic unblocked_messages
         kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic filtered_messages
         kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic banned_words_lookup --config cleanup.policy=compact
+        kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic blocked_users_lookup --config cleanup.policy=compact
         echo "Topics created"
 
   app:

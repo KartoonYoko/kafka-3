@@ -17,6 +17,7 @@ var (
 	unblockedMessagesTopuc goka.Stream = "unblocked_messages"
 	filteredMessagesTopic  goka.Stream = "filtered_messages"
 	bannedWordsTopic       goka.Table  = "banned_words_lookup"
+	blockedUsersTopic      goka.Table  = "blocked_users_lookup"
 
 	blockedUsersGroup goka.Group = "blocked_users"
 	bannedWordsGroup  goka.Group = "banned_words"

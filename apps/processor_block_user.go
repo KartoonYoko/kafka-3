@@ -22,7 +22,7 @@ func RunBlockUsersProcessor(ctx context.Context) {
 
 		var blocked_users BlockedUsers
 
-		currentBlockedUsers := ctx.Value()
+		currentBlockedUsers := ctx.Lookup(blockedUsersTopic, message.UserID)
 
 		if currentBlockedUsers == nil {
 			ctx.Emit(unblockedMessagesTopuc, message.UserID, message)
@@ -47,7 +47,7 @@ func RunBlockUsersProcessor(ctx context.Context) {
 		blockedUsersGroup,
 		goka.Input(messagesTopic, new(JsonCodec[Message]), processFunc),
 		goka.Output(unblockedMessagesTopuc, new(JsonCodec[Message])),
-		goka.Persist(new(JsonCodec[BlockedUsers])),
+		goka.Lookup(blockedUsersTopic, new(JsonCodec[BlockedUsers])),
 	)
 
 	tmc := goka.NewTopicManagerConfig()
