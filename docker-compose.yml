@@ -1,0 +1,76 @@
+name: kafka-3
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.0.1
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - kafka-network
+    ports:
+      - "2181:2181"
+
+  kafka1:
+    image: confluentinc/cp-kafka:7.0.1
+    depends_on:
+      - zookeeper
+    networks:
+      - kafka-network
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+
+  create-topics:
+    image: confluentinc/cp-kafka:7.0.1
+    depends_on:
+      - kafka1
+    networks:
+      - kafka-network
+    restart: "no"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        echo "Waiting for Kafka..."
+        until kafka-topics --bootstrap-server kafka1:29092 --list >/dev/null 2>&1; do
+          sleep 2
+        done
+        kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic messages
+        kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic unblocked_messages
+        kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic filtered_messages
+        kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic banned_words_lookup --config cleanup.policy=compact
+        kafka-topics --create --if-not-exists --bootstrap-server kafka1:29092 --topic blocked_users_lookup --config cleanup.policy=compact
+        echo "Topics created"
+
+  app:
+    build: ./apps
+    depends_on:
+      create-topics:
+        condition: service_completed_successfully
+    networks:
+      - kafka-network
+    environment:
+      KAFKA_BROKERS: kafka1:29092
+    command: ["-no-emitter"]
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    depends_on:
+      - kafka1
+    networks:
+      - kafka-network
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:29092
+    ports:
+      - "8080:8080"
+
+networks:
+  kafka-network:
